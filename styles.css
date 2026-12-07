@@ -222,6 +222,7 @@ svg { width: 1.2em; height: 1.2em; fill: currentColor; flex: none; }
 .news-page p { line-height: 2; font-size: 1.05rem; }
 .news-body h2, .news-body h3 { margin: 0 0 10px; font-size: 1.45rem; }
 .news-body h2 a, .news-body h3 a { color: inherit; text-decoration: none; }
+.news-ended { display: inline-block; background: #6b5641; color: #fff; border-radius: 999px; padding: 0 .7em; font-size: .85em; margin-inline-start: 6px; }
 .news-more { color: var(--copper); font-weight: 700; text-decoration: none; }
 .share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .share span { font-weight: 700; color: var(--ink); margin-inline-end: 4px; }

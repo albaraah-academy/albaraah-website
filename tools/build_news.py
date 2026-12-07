@@ -3,10 +3,16 @@
 - news/index.html: «كل الأخبار», every item;
 - the home page's news block (between <!-- news:start --> and <!-- news:end -->): the three newest.
 
-Each item: slug, when, title, summary, image (/assets/…), share_image (/assets/… 1200×630, optional), image_alt, body (paragraphs; <strong> allowed).
+Each item: slug, when, title, summary, image (/assets/…), share_image (/assets/… 1200×630, optional), image_alt, body (paragraphs; <strong> allowed),
+until (optional, since 2026-12-07: '2026-12-10T20:00:00+03:00'). An item past its «until» leaves the home page and the one before
+it shows again; news.js checks this in the visitor's browser, so nothing has to be rebuilt when it ends. The item keeps its page and
+its place in «كل الأخبار», marked «انتهى». An item without «until» stays; the portal follows the same rule.
+pinned (optional, true; since 2026-12-07): a standing announcement (registration). Home page order: the urgent items still running
+(those with «until»), then the pinned ones, then the rest, each in news.json's order; the portal shows the first of that order.
 Run:  python tools/build_news.py   (then preview, commit and push)."""
 import html
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 
@@ -14,6 +20,28 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = 'https://albaraah.org'
 NAME = 'أكاديمية البراءة التعليمية'
 esc = html.escape
+HOME_COUNT = 3
+
+
+def ended(item, now=None):
+    """Past its «until» (an unreadable one never ends an item)."""
+    try:
+        return datetime.fromisoformat(item['until']) <= (now or datetime.now(timezone.utc))
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def home_order(items):
+    """Urgent (with «until») first, then pinned, then the rest; a stable sort keeps news.json's order within each."""
+    return sorted(items, key=lambda i: 0 if i.get('until') else 1 if i.get('pinned') else 2)
+
+
+def until_attr(item):
+    return f' data-until="{esc(item["until"])}"' if item.get('until') else ''
+
+
+def when(item):
+    return esc(item['when']) + (' <span class="news-ended">انتهى</span>' if ended(item) else '')
 
 
 def rel(path):
@@ -59,7 +87,7 @@ def head(title, description, canonical, image, kind='website', w=1200, h=630):
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=2026-11-26-news">
+  <link rel="stylesheet" href="/styles.css?v=2026-12-07-until">
 </head>
 <body>
   <header class="site-header">
@@ -81,17 +109,18 @@ FOOT = f'''  <footer class="site-footer">
     </div>
   </footer>
   <script src="/share.js"></script>
+  <script src="/news.js"></script>
 </body>
 </html>
 '''
 
 
-def card(item, pad, heading='h3'):
+def card(item, pad, heading='h3', hidden=False):
     p = ' ' * pad
-    return (f'{p}<article class="news-item">\n'
+    return (f'{p}<article class="news-item"{until_attr(item)}{" hidden" if hidden else ""}>\n'
             f'{p}  <a href="/news/{item["slug"]}"><img src="{item["image"]}" alt="{esc(item.get("image_alt", ""))}" loading="lazy"></a>\n'
             f'{p}  <div class="news-body">\n'
-            f'{p}    <p class="news-date">{esc(item["when"])}</p>\n'
+            f'{p}    <p class="news-date">{when(item)}</p>\n'
             f'{p}    <{heading}><a href="/news/{item["slug"]}">{esc(item["title"])}</a></{heading}>\n'
             f'{p}    <p>{esc(item["summary"])}</p>\n'
             f'{p}    <p><a class="news-more" href="/news/{item["slug"]}">اقرأ الخبر ←</a></p>\n'
@@ -112,9 +141,9 @@ def main():
         body = '\n'.join(f'      <p>{p}</p>' for p in item.get('body') or [item['summary']])
         page = (head(item['title'], item['summary'], url(item), img, 'article') +
                 f'''  <main class="section">
-    <article class="wrap news-page">
+    <article class="wrap news-page"{until_attr(item)}>
       <p class="eyebrow">أخبارنا</p>
-      <p class="news-date">{esc(item["when"])}</p>
+      <p class="news-date">{when(item)}</p>
       <h1>{esc(item["title"])}</h1>
       <img class="news-hero" src="{item["image"]}" alt="{esc(item.get("image_alt", ""))}">
 {body}
@@ -131,7 +160,10 @@ def main():
     s = home.read_text(encoding='utf-8')
     a, b = s.index('<!-- news:start -->'), s.index('<!-- news:end -->')
     more = '\n          <p class="center"><a class="btn btn-outline" href="/news/">كل الأخبار</a></p>'
-    block = '<!-- news:start -->\n        <div class="news-list">\n' + '\n'.join(card(i, 10) for i in items[:3]) + '\n        </div>' + more + '\n        '
+    # The home page: every item still running, the first three shown; news.js drops those that end later and shows the next.
+    live = home_order([i for i in items if not ended(i)])
+    block = (f'<!-- news:start -->\n        <div class="news-list" data-live="{HOME_COUNT}">\n' +
+             '\n'.join(card(i, 10, hidden=n >= HOME_COUNT) for n, i in enumerate(live)) + '\n        </div>' + more + '\n        ')
     home.write_text(s[:a] + block + s[b:], encoding='utf-8')
     # news.json keeps an absolute link and picture for the portal's card.
     for item in items:
