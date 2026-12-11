@@ -9,6 +9,8 @@ it shows again; news.js checks this in the visitor's browser, so nothing has to 
 its place in «كل الأخبار», marked «انتهى». An item without «until» stays; the portal follows the same rule.
 pinned (optional, true; since 2026-12-07): a standing announcement (registration). Home page order: the urgent items still running
 (those with «until»), then the pinned ones, then the rest, each in news.json's order; the portal shows the first of that order.
+video (optional, since 2026-12-11): {"src": "/media/….mp4", "poster": "/assets/….jpg", "title": "…"}; shown on the item's page
+after its text, with controls, never autoplay (the file stays under Cloudflare Pages' 25 MiB limit).
 Run:  python tools/build_news.py   (then preview, commit and push)."""
 import html
 import json
@@ -139,6 +141,13 @@ def main():
     for item in items:
         img = item.get('share_image') or item['image']
         body = '\n'.join(f'      <p>{p}</p>' for p in item.get('body') or [item['summary']])
+        v = item.get('video')
+        if v:
+            body += (f'\n      <figure class="news-video">\n'
+                     f'        <video controls preload="metadata" playsinline poster="{v["poster"]}" title="{esc(v.get("title", ""))}">\n'
+                     f'          <source src="{v["src"]}" type="video/mp4">\n        </video>\n'
+                     + (f'        <figcaption>{esc(v["title"])}</figcaption>\n' if v.get('title') else '') +
+                     '      </figure>')
         page = (head(item['title'], item['summary'], url(item), img, 'article') +
                 f'''  <main class="section">
     <article class="wrap news-page"{until_attr(item)}>

@@ -49,6 +49,11 @@
       "link": "https://albaraah.org/news/registration",
       "slug": "registration",
       "share_image": "/assets/news-registration-share.jpg",
+      "video": {
+        "src": "/media/school-tour-720.mp4",
+        "poster": "/assets/school-tour-poster.jpg",
+        "title": "جولة في المدرسة"
+      },
       "image_alt": "إعلان التسجيل: المرحلة الابتدائية من الأول حتى السادس، دورات التقوية والمتابعة اليومية، دورات الصف التاسع",
       "body": [
         "تُعلن <strong>أكاديمية البراءة التعليمية</strong> عن استمرار استقبال الطلاب وتسجيلهم في:",
