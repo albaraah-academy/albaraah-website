@@ -242,8 +242,11 @@ def build_honour(data):
 # ------------------------------------------------------------------ the three entrances
 def build_sections(data, albums, covers, news):
     for s in data['sections']:
-        mine = [a for a in albums if a.get('section') == s['slug']]
-        items = [i for i in news if i.get('section') == s['slug'] and not bn.ended(i)]
+        def here(x):                                   # «section» may be one slug or a list of them
+            v = x.get('section')
+            return s['slug'] in (v if isinstance(v, list) else [v])
+        mine = [a for a in albums if here(a)]
+        items = bn.home_order([i for i in news if here(i) and not bn.ended(i)])
         cards = '\n'.join(f'''          <div class="card {s.get("tone", "card-brown")}">
             <h4>{esc(c["title"])}</h4>
             {f'<p class="card-tag">{esc(c["tag"])}</p>' if c.get("tag") else ""}
@@ -256,19 +259,41 @@ def build_sections(data, albums, covers, news):
         albums_html = ''
         if mine:
             albums_html = ('    <section class="section">\n      <div class="wrap">\n        <p class="eyebrow">من يومياتنا</p>\n        <h2>الألبومات</h2>\n'
-                           '        <div class="album-list">\n' + '\n'.join(album_card(a, covers[a['slug']][0], 10, covers[a['slug']][1]) for a in mine[:6]) +
+                           ''.join(featured_block(a, covers[a['slug']][1], 8) + '\n' for a in mine if a.get('featured')) +
+                           '        <div class="album-list">\n' + '\n'.join(album_card(a, covers[a['slug']][0], 10, covers[a['slug']][1]) for a in mine if not a.get('featured')) +
                            '\n        </div>\n        <p class="center"><a class="btn btn-outline" href="/albums/">كل الألبومات</a></p>\n      </div>\n    </section>\n')
-        paras = '\n'.join(f'        <p>{p}</p>' for p in s['intro'])
+        paras = '\n'.join(f'            <p>{p}</p>' for p in s['intro'])
+        photo = (f'          <img class="entrance-photo" src="{s["photo"]}" alt="{esc(s.get("photo_alt", ""))}" width="800" height="600">'
+                 if s.get('photo') else '')
+        h = s.get('highlight')
+        highlight = (f'''    <section class="section entrance-highlight">
+      <div class="wrap highlight-box">
+        <div>
+          <p class="eyebrow">{esc(h["eyebrow"])}</p>
+          <h2>{esc(h["title"])}</h2>
+          <p>{h["text"]}</p>
+          <p><a class="btn btn-gold" href="{h["link"]}">{esc(h["label"])}</a></p>
+        </div>
+        {f'<img src="{h["image"]}" alt="{esc(h["title"])}" width="400" height="500">' if h.get("image") else ""}
+      </div>
+    </section>
+''' if h else '')
         page = (head(s['title'], s['description'], f'{SITE}/{s["slug"]}', s.get('share', '/assets/share.jpg')) +
                 f'''  <main>
     <section class="section entrance-hero">
       <div class="wrap">
         <p class="eyebrow">{esc(s["eyebrow"])}</p>
-        <h1>{esc(s["title"])}</h1>
+        <div class="entrance-grid">
+          <div>
+            <h1>{esc(s["title"])}</h1>
 {paras}
-        <p>{wa_button(s["wa_text"])}</p>
+            <p>{wa_button(s["wa_text"])}</p>
+          </div>
+{photo}
+        </div>
       </div>
     </section>
+{highlight}
     <section class="section section-tint">
       <div class="wrap">
         <div class="cards">

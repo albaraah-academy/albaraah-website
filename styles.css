@@ -315,3 +315,12 @@ svg { width: 1.2em; height: 1.2em; fill: currentColor; flex: none; }
 .album-featured:hover { border-color: var(--copper); }
 .albums-sub { font-size: 1.35rem; margin: 6px 0 14px; }
 @media (max-width: 760px) { .album-featured { grid-template-columns: 1fr; } }
+.entrance-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 30px; align-items: center; }
+.entrance-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 22px; box-shadow: var(--shadow); }
+.highlight-box { display: grid; grid-template-columns: 1.4fr 1fr; gap: 26px; align-items: center; background: #fff; border: 2px solid var(--sand); border-radius: 22px; padding: 26px; box-shadow: var(--shadow); }
+.highlight-box h2 { color: var(--copper); margin: 4px 0 10px; }
+.highlight-box p { line-height: 2; }
+.highlight-box img { width: 100%; height: auto; border-radius: 16px; }
+.entrance-highlight { padding-top: 0; }
+@media (max-width: 860px) { .entrance-grid, .highlight-box { grid-template-columns: 1fr; } }
+.entrance-grid:has(> div:only-child) { grid-template-columns: 1fr; }
