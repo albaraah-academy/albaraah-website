@@ -72,6 +72,8 @@ def make_photos(album):
                 if not ok:
                     raise SystemExit(f'no frame at {name["t"]} s in {name["video"]}')
                 im = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+            elif name.startswith('/'):                # a picture already on the site (/assets/…)
+                im = ImageOps.exif_transpose(Image.open(ROOT / name.lstrip('/'))).convert('RGB')
             else:
                 im = ImageOps.exif_transpose(Image.open(ARCHIVE / album['folder'] / name)).convert('RGB')
             b = im.copy()
