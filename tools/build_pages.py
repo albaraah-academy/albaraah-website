@@ -111,13 +111,31 @@ def album_card(a, cover, pad, count):
             f'{p}  <span class="album-open">افتح الألبوم ←</span>\n{p}</a>')
 
 
+def featured_block(a, count, pad):
+    """The main album (featured: true, the school's daily life): a wide block of four photos above the other albums."""
+    p = ' ' * pad
+    thumbs = ''.join(f'<img src="/media/albums/{a["slug"]}/{n:02d}-s.jpg" alt="" loading="lazy" width="480" height="360">'
+                     for n in range(1, min(count, 4) + 1))
+    return (f'{p}<a class="album-featured" href="/albums/{a["slug"]}">\n'
+            f'{p}  <span class="album-featured-photos">{thumbs}</span>\n'
+            f'{p}  <span class="album-featured-text">\n'
+            f'{p}    <span class="album-meta">📷 {count} صورة · {esc(a["when"])}</span>\n'
+            f'{p}    <strong>{esc(a["title"])}</strong>\n'
+            f'{p}    <span>{esc(a["summary"])}</span>\n'
+            f'{p}    <span class="album-open">شاهد الصور ←</span>\n'
+            f'{p}  </span>\n{p}</a>')
+
+
 def build_home_albums(albums, covers, count=3):
     """The home page's albums block (since 2026-12-13), between <!-- albums:start --> and <!-- albums:end -->: the newest three."""
     home = ROOT / 'index.html'
     s = home.read_text(encoding='utf-8')
     a, b = s.index('<!-- albums:start -->'), s.index('<!-- albums:end -->')
-    cards = '\n'.join(album_card(x, covers[x['slug']][0], 10, covers[x['slug']][1]) for x in albums[:count])
-    home.write_text(s[:a] + '<!-- albums:start -->\n        <div class="album-list">\n' + cards +
+    main = [x for x in albums if x.get('featured')]
+    rest = [x for x in albums if not x.get('featured')]
+    top = ''.join(featured_block(x, covers[x['slug']][1], 8) + '\n' for x in main)
+    cards = '\n'.join(album_card(x, covers[x['slug']][0], 10, covers[x['slug']][1]) for x in rest[:count])
+    home.write_text(s[:a] + '<!-- albums:start -->\n' + top + '        <h3 class="albums-sub">ألبومات المناسبات</h3>\n        <div class="album-list">\n' + cards +
                     '\n        </div>\n        <p class="center"><a class="btn btn-gold" href="/albums/">كل الألبومات</a></p>\n        ' + s[b:], encoding='utf-8')
 
 
@@ -163,13 +181,15 @@ def build_albums(albums):
 ''' + FOOT)
         (ROOT / 'albums').mkdir(exist_ok=True)
         (ROOT / 'albums' / f'{a["slug"]}.html').write_text(page, encoding='utf-8')
-    cards = '\n'.join(album_card(a, *covers[a['slug']][:1], 8, covers[a['slug']][1]) for a in albums)
+    top = ''.join(featured_block(a, covers[a['slug']][1], 6) + '\n' for a in albums if a.get('featured'))
+    cards = '\n'.join(album_card(a, *covers[a['slug']][:1], 8, covers[a['slug']][1]) for a in albums if not a.get('featured'))
     index = (head('ألبومات الأكاديمية', f'صور وفيديوهات من رحلات {NAME} وحفلاتها وأيامها الدراسية.', f'{SITE}/albums/', '/assets/albums-share.jpg') +
              f'''  <main class="section">
     <div class="wrap">
       <p class="eyebrow">من يومياتنا</p>
       <h1>ألبومات الأكاديمية</h1>
       <p class="lead">لكلّ مناسبةٍ في الأكاديمية ألبومُها: صورٌ وفيديوهات من حفلاتنا ورحلاتنا. اضغطوا على أيّ ألبوم لتروا صوره، وعلى أيّ صورة لتكبر.</p>
+{top}      <h2 class="albums-sub">ألبومات المناسبات</h2>
       <div class="album-list">
 {cards}
       </div>

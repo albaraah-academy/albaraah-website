@@ -305,3 +305,13 @@ svg { width: 1.2em; height: 1.2em; fill: currentColor; flex: none; }
 .gate span:last-child { margin-top: auto; font-weight: 800; color: var(--copper); }
 .gate:hover { border-color: var(--copper); }
 @media (max-width: 860px) { .sub-nav { gap: 12px; font-size: .92rem; } .sub-nav .btn { display: none; } }
+.album-featured { display: grid; grid-template-columns: 1.4fr 1fr; gap: 0; text-decoration: none; color: var(--ink); background: #fff; border: 2px solid var(--sand); border-radius: 22px; overflow: hidden; box-shadow: var(--shadow); margin-bottom: 30px; }
+.album-featured-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.album-featured-photos img { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.album-featured-text { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 24px 26px; }
+.album-featured-text strong { font-size: clamp(1.5rem, 3.5vw, 2.1rem); color: var(--copper); }
+.album-featured-text .album-meta { color: var(--copper-dark); font-weight: 800; }
+.album-featured .album-open { align-self: flex-start; background: var(--copper); color: #fff; font-weight: 800; padding: .4em 1.3em; border-radius: 999px; }
+.album-featured:hover { border-color: var(--copper); }
+.albums-sub { font-size: 1.35rem; margin: 6px 0 14px; }
+@media (max-width: 760px) { .album-featured { grid-template-columns: 1fr; } }
