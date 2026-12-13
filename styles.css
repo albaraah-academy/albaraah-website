@@ -268,7 +268,12 @@ svg { width: 1.2em; height: 1.2em; fill: currentColor; flex: none; }
 .eyebrow a { color: inherit; }
 .album-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 20px; }
 .album-card { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); padding-bottom: 14px; }
-.album-card img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.album-cover { position: relative; display: block; }
+.album-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.album-badges { position: absolute; inset-inline-start: 10px; bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+.album-badge { background: rgba(37, 33, 31, .78); color: #fff; font-weight: 800; font-size: .88rem; padding: .2em .75em; border-radius: 999px; }
+.album-card .album-open { margin: 4px 16px 0; align-self: flex-start; background: var(--copper); color: #fff; font-weight: 800; padding: .35em 1.1em; border-radius: 999px; }
+.album-card:hover .album-open { background: var(--copper-dark); }
 .album-card strong { padding: 0 16px; font-size: 1.15rem; }
 .album-card .album-meta { padding: 0 16px; color: var(--copper); font-weight: 700; font-size: .9rem; }
 .album-card:hover strong { color: var(--copper); }

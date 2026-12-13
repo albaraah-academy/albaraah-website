@@ -89,7 +89,7 @@ def head(title, description, canonical, image, kind='website', w=1200, h=630):
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=2026-12-13-albums">
+  <link rel="stylesheet" href="/styles.css?v=2026-12-13-albums2">
 </head>
 <body>
   <header class="site-header">
@@ -100,7 +100,7 @@ def head(title, description, canonical, image, kind='website', w=1200, h=630):
       </a>
       <nav class="sub-nav" aria-label="صفحات الموقع">
         <a href="/news/">الأخبار</a>
-        <a href="/albums/">الألبومات</a>
+        <a href="/albums/">📸 الألبومات</a>
         <a class="btn btn-outline" href="/">الرئيسية</a>
       </nav>
     </div>

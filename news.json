@@ -19,6 +19,38 @@
       ]
     },
     {
+      "id": "2026-12-13-album-liberation",
+      "date": "2026-12-13",
+      "when": "ألبوم جديد · حفل عيد التحرير",
+      "title": "صور حفل عيد التحرير وفيديو الحفل",
+      "summary": "نشرنا ألبوم حفل عيد التحرير: مونتاج الحفل وصورٌ من كلمات طلابنا وقصائدهم وأناشيدهم.",
+      "image": "https://albaraah.org/media/albums/liberation-2026/01.jpg",
+      "link": "https://albaraah.org/news/album-liberation-2026",
+      "slug": "album-liberation-2026",
+      "share_image": "/media/albums/liberation-2026/share.jpg",
+      "image_alt": "طلاب الأكاديمية في حفل عيد التحرير",
+      "body": [
+        "احتفل طلاب <strong>أكاديمية البراءة التعليمية</strong> بالذكرى الثانية لعيد التحرير بكلماتٍ وقصائد وأناشيد.",
+        "شاهدوا مونتاج الحفل وصوره في ألبوم الحفل: <a href=\"/albums/liberation-2026\">افتح ألبوم حفل عيد التحرير ←</a>"
+      ]
+    },
+    {
+      "id": "2026-12-13-album-citadel",
+      "date": "2026-12-13",
+      "when": "ألبوم جديد · رحلة قلعة حلب",
+      "title": "صور رحلة قلعة حلب وفيديو الرحلة",
+      "summary": "نشرنا ألبوم رحلة طلابنا إلى قلعة حلب والجامع الأموي الكبير يوم السبت 28 تشرين الثاني 2026.",
+      "image": "https://albaraah.org/media/albums/citadel-2026-11/01.jpg",
+      "link": "https://albaraah.org/news/album-citadel-2026-11",
+      "slug": "album-citadel-2026-11",
+      "share_image": "/media/albums/citadel-2026-11/share.jpg",
+      "image_alt": "طلاب الأكاديمية أمام قلعة حلب",
+      "body": [
+        "زار طلاب <strong>أكاديمية البراءة التعليمية</strong> قلعة حلب والجامع الأموي الكبير يوم <strong>السبت 28 تشرين الثاني 2026</strong>، وتعرّفوا على تاريخ مدينتهم ومعالمها.",
+        "شاهدوا مونتاج الرحلة وصورها في ألبوم الرحلة: <a href=\"/albums/citadel-2026-11\">افتح ألبوم رحلة قلعة حلب ←</a>"
+      ]
+    },
+    {
       "id": "2026-12-08-liberation-greeting",
       "date": "2026-12-08",
       "when": "الثلاثاء 8 كانون الأول 2026",

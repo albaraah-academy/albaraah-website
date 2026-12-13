@@ -97,16 +97,26 @@ def cover_path(album, made):
 
 # ------------------------------------------------------------------ albums
 def album_card(a, cover, pad, count):
+    """A big card: the cover with «▶ فيديو» and the photo count on it, the title, the date and «افتح الألبوم»."""
     p = ' ' * pad
-    bits = []
-    if count:
-        bits.append(f'{count} صورة')
-    if a.get('video'):
-        bits.append('فيديو')
+    badges = (f'<span class="album-badge">▶ فيديو</span>' if a.get('video') else '') + \
+             (f'<span class="album-badge">📷 {count} صورة</span>' if count else '')
     return (f'{p}<a class="album-card" href="/albums/{a["slug"]}">\n'
-            f'{p}  <img src="{cover}" alt="{esc(a["title"])}" loading="lazy" width="480" height="360">\n'
-            f'{p}  <span class="album-meta">{esc(a["when"])} · {" + ".join(bits)}</span>\n'
-            f'{p}  <strong>{esc(a["title"])}</strong>\n{p}</a>')
+            f'{p}  <span class="album-cover"><img src="{cover}" alt="{esc(a["title"])}" loading="lazy" width="480" height="360">'
+            f'<span class="album-badges">{badges}</span></span>\n'
+            f'{p}  <span class="album-meta">{esc(a["when"])}</span>\n'
+            f'{p}  <strong>{esc(a["title"])}</strong>\n'
+            f'{p}  <span class="album-open">افتح الألبوم ←</span>\n{p}</a>')
+
+
+def build_home_albums(albums, covers, count=3):
+    """The home page's albums block (since 2026-12-13), between <!-- albums:start --> and <!-- albums:end -->: the newest three."""
+    home = ROOT / 'index.html'
+    s = home.read_text(encoding='utf-8')
+    a, b = s.index('<!-- albums:start -->'), s.index('<!-- albums:end -->')
+    cards = '\n'.join(album_card(x, covers[x['slug']][0], 10, covers[x['slug']][1]) for x in albums[:count])
+    home.write_text(s[:a] + '<!-- albums:start -->\n        <div class="album-list">\n' + cards +
+                    '\n        </div>\n        <p class="center"><a class="btn btn-gold" href="/albums/">كل الألبومات</a></p>\n        ' + s[b:], encoding='utf-8')
 
 
 def video_block(v, pad):
@@ -273,6 +283,7 @@ def build_gates(data):
 def main():
     albums = load('albums.json')['albums']
     covers = build_albums(albums)
+    build_home_albums(albums, covers)
     # Held until the user asks (2026-12-13): the honour board waits for the ceremony photos, the three entrances for later.
     # Their data sits in D:\\OthmanCentral\\website-held; copy honour.json / sections.json here to publish them.
     if (ROOT / 'honour.json').exists():
