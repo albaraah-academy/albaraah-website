@@ -260,3 +260,43 @@ svg { width: 1.2em; height: 1.2em; fill: currentColor; flex: none; }
   .unit .tag { border-radius: 12px; padding: .2em .8em; }
   .card { padding: 18px; }
 }
+
+/* ------------------------------------------------------------ sub pages: nav, albums, honour board, entrances (2026-12-13) */
+.sub-nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: flex-end; }
+.sub-nav a:not(.btn) { color: var(--ink); text-decoration: none; font-weight: 700; }
+.sub-nav a:not(.btn):hover { color: var(--copper); }
+.eyebrow a { color: inherit; }
+.album-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 20px; }
+.album-card { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); padding-bottom: 14px; }
+.album-card img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.album-card strong { padding: 0 16px; font-size: 1.15rem; }
+.album-card .album-meta { padding: 0 16px; color: var(--copper); font-weight: 700; font-size: .9rem; }
+.album-card:hover strong { color: var(--copper); }
+.album-page h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); margin: 6px 0 10px; }
+.album-page .news-video { max-width: 760px; }
+.album-page .news-video video { aspect-ratio: auto; max-height: 80vh; }
+.album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(160px, 45%), 1fr)); gap: 8px; margin: 18px 0 24px; }
+.album-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+.album-photo:hover img { outline: 3px solid var(--sand); }
+.album-viewer img { cursor: pointer; }
+.viewer-prev, .viewer-next { position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(255,255,255,.9); color: var(--ink); font-size: 30px; line-height: 1; cursor: pointer; }
+.viewer-prev { right: 10px; }
+.viewer-next { left: 10px; }
+.viewer-count { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); color: #fff; font-weight: 700; background: rgba(0,0,0,.45); padding: 2px 12px; border-radius: 999px; }
+.honour-page h2 { color: var(--copper); margin-top: 28px; }
+.honour-list h3 { margin: 22px 0 12px; font-size: 1.3rem; }
+.honour-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 14px; }
+.honour-class { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--sand); border-radius: 14px; padding: 14px 18px; }
+.honour-class h4 { margin: 0 0 8px; color: var(--copper-dark); }
+.honour-class ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.honour-class li { background: var(--sand-light); border-radius: 999px; padding: .15em .9em; font-weight: 700; }
+.honour-class li::before { content: "★ "; color: var(--copper); }
+.entrance-hero h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); color: var(--copper); margin: 6px 0 14px; }
+.entrance-hero p { font-size: 1.08rem; line-height: 2; max-width: 820px; }
+.gates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 20px; }
+.gate { display: flex; flex-direction: column; gap: 8px; padding: 26px 22px; border-radius: 20px; text-decoration: none; color: var(--ink); background: #fff; border: 2px solid var(--line); box-shadow: var(--shadow); }
+.gate strong { font-size: 1.45rem; color: var(--copper); }
+.gate .gate-tag { font-weight: 800; color: var(--copper-dark); }
+.gate span:last-child { margin-top: auto; font-weight: 800; color: var(--copper); }
+.gate:hover { border-color: var(--copper); }
+@media (max-width: 860px) { .sub-nav { gap: 12px; font-size: .92rem; } .sub-nav .btn { display: none; } }

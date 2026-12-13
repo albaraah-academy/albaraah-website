@@ -89,7 +89,7 @@ def head(title, description, canonical, image, kind='website', w=1200, h=630):
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=2026-12-11-video">
+  <link rel="stylesheet" href="/styles.css?v=2026-12-13-albums">
 </head>
 <body>
   <header class="site-header">
@@ -98,7 +98,11 @@ def head(title, description, canonical, image, kind='website', w=1200, h=630):
         <img src="/assets/academy.jpg" alt="شعار {NAME}" width="52" height="52">
         <span><strong>{NAME}</strong><small>سوريا · حلب · الباب</small></span>
       </a>
-      <a class="btn btn-outline" href="/news/">كل الأخبار</a>
+      <nav class="sub-nav" aria-label="صفحات الموقع">
+        <a href="/news/">الأخبار</a>
+        <a href="/albums/">الألبومات</a>
+        <a class="btn btn-outline" href="/">الرئيسية</a>
+      </nav>
     </div>
   </header>
 '''
@@ -183,6 +187,8 @@ def main():
     from datetime import date
     today = date.today().isoformat()
     urls = [(f'{SITE}/', today), (f'{SITE}/news/', today)] + [(url(i), i.get('date') or today) for i in items]
+    from build_pages import page_urls            # albums, honour board, the three entrances (since 2026-12-13)
+    urls += [(u, d or today) for u, d in page_urls()]
     lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     lines += [f'  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>' for u, d in urls]
     (ROOT / 'sitemap.xml').write_text('\n'.join(lines + ['</urlset>']) + '\n', encoding='utf-8')
