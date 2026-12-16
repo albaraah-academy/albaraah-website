@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://albaraah.org/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://albaraah.org/news/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://albaraah.org/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://albaraah.org/news/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://albaraah.org/news/honour-2026-12</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://albaraah.org/news/honour-week</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://albaraah.org/news/quran-initiative</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://albaraah.org/news/album-liberation-2026</loc><lastmod>2026-12-13</lastmod></url>
@@ -12,11 +13,13 @@
   <url><loc>https://albaraah.org/news/winter-timing</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://albaraah.org/news/student-card</loc><lastmod>2026-11-27</lastmod></url>
   <url><loc>https://albaraah.org/news/liberation</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://albaraah.org/albums/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://albaraah.org/albums/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://albaraah.org/albums/daily</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://albaraah.org/albums/honour-2026-12</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://albaraah.org/albums/liberation-2026</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://albaraah.org/albums/citadel-2026-11</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://albaraah.org/albums/daily</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://albaraah.org/school</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://albaraah.org/institute</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://albaraah.org/courses</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://albaraah.org/honour/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://albaraah.org/school</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://albaraah.org/institute</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://albaraah.org/courses</loc><lastmod>2026-12-16</lastmod></url>
 </urlset>

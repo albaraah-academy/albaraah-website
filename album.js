@@ -3,13 +3,15 @@
 (function () {
   var viewer = document.getElementById('viewer'), grid = document.querySelector('[data-album]');
   if (!viewer || !grid || !viewer.showModal) return;
-  var big = viewer.querySelector('img'), count = viewer.querySelector('.viewer-count');
+  var big = viewer.querySelector('img'), count = viewer.querySelector('.viewer-count'), caption = viewer.querySelector('.viewer-caption');
   var links = [].slice.call(grid.querySelectorAll('a.album-photo')), current = 0, startX = null;
   function show(i) {
     current = (i + links.length) % links.length;
     big.src = links[current].href;
     big.alt = links[current].querySelector('img').alt;
     count.textContent = (current + 1) + ' / ' + links.length;
+    var cap = links[current].querySelector('.album-caption');               // the name under a photo (honour ceremony, 2026-12-16)
+    if (caption) caption.textContent = cap ? cap.textContent : '';
     var next = new Image(); next.src = links[(current + 1) % links.length].href;   // the next photo loads in advance
   }
   links.forEach(function (a, n) {

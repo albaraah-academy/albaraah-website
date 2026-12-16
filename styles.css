@@ -324,3 +324,22 @@ svg { width: 1.2em; height: 1.2em; fill: currentColor; flex: none; }
 .entrance-highlight { padding-top: 0; }
 @media (max-width: 860px) { .entrance-grid, .highlight-box { grid-template-columns: 1fr; } }
 .entrance-grid:has(> div:only-child) { grid-template-columns: 1fr; }
+
+/* ------------------------------------------------------------ honour ceremony album and honour board with photos (2026-12-16) */
+.album-photo.tall img { aspect-ratio: 3 / 4; }
+.album-photo { position: relative; display: block; }
+.album-caption { display: block; text-align: center; font-weight: 700; font-size: .9rem; padding: 4px 2px 0; color: var(--ink, #3b2a1a); }
+.viewer-caption:empty { display: none; }
+.viewer-caption { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); color: #fff; font-weight: 700; background: rgba(0,0,0,.55); padding: 4px 16px; border-radius: 999px; white-space: nowrap; }
+.honour-class { margin-top: 26px; }
+.honour-class h3 { margin: 0 0 12px; color: var(--copper-dark); border-bottom: 2px solid var(--sand); padding-bottom: 6px; }
+.honour-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(170px, 46%), 1fr)); gap: 14px; }
+.honour-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 10px 10px 14px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; box-shadow: var(--shadow); }
+.honour-card > b { font-size: 1.05rem; line-height: 1.4; }
+.honour-pic img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; display: block; }
+.honour-pic { width: 100%; }
+.honour-medal { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 4; border-radius: 12px; background: var(--sand-light); font-size: 3.4rem; }
+.honour-badge { font-size: .8rem; font-weight: 700; background: var(--sand-light); color: var(--copper-dark); border-radius: 999px; padding: .1em .8em; }
+.honour-badge.star { background: #e8eefb; color: #0b2a6b; }
+.album-caption[hidden] { display: none; }
+a.album-photo { text-decoration: none; }

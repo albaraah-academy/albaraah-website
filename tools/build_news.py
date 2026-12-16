@@ -89,7 +89,7 @@ def head(title, description, canonical, image, kind='website', w=1200, h=630):
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=2026-12-13-sections">
+  <link rel="stylesheet" href="/styles.css?v=2026-12-16-honour">
 </head>
 <body>
   <header class="site-header">
@@ -104,6 +104,7 @@ def head(title, description, canonical, image, kind='website', w=1200, h=630):
         <a href="/institute">المعهد القرآني</a>
         <a href="/courses">الدورات</a>
         <a href="/albums/">📸 الألبومات</a>
+        <a href="/honour/">🏆 لوحة الشرف</a>
         <a class="btn btn-outline" href="/">الرئيسية</a>
       </nav>
     </div>

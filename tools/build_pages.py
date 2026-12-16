@@ -5,7 +5,7 @@
   media/albums/<slug>/NN.jpg (1600 px, opens large) and NN-s.jpg (480×360, the grid), plus share.jpg (1200×630).
   Files already made are kept, so a rebuild does not need the archive. Check every photo by hand before adding it
   (nothing private: no papers with names, no car plates, no swimming, no offices).
-- honour.json  → /honour/ (لوحة الشرف): terms → lists → students (display name + class only; no full names, no photos,
+- honour.json  → /honour/ (لوحة الشرف): terms → lists → students (full names, the user 2026-12-13; ceremony photos 2026-12-16;
   until the user decides otherwise).
 - sections.json → /school, /institute, /courses (the three entrances): their text, their albums (album «section»)
   and their news (news item «section»), and their own registration button.
@@ -64,7 +64,9 @@ def make_photos(album):
     for n, name in enumerate((album.get('photos') or []) + (album.get('stills') or []), 1):
         big, small = out / f'{n:02d}.jpg', out / f'{n:02d}-s.jpg'
         if not (big.exists() and small.exists()):
-            if isinstance(name, dict):
+            if isinstance(name, dict) and 'file' in name:   # a full path, with a caption (2026-12-16: the honour ceremony)
+                im = ImageOps.exif_transpose(Image.open(name['file'])).convert('RGB')
+            elif isinstance(name, dict):
                 import cv2
                 cap = cv2.VideoCapture(name['video'])
                 cap.set(cv2.CAP_PROP_POS_MSEC, name['t'] * 1000)
@@ -79,9 +81,17 @@ def make_photos(album):
             b = im.copy()
             b.thumbnail((1600, 1600))
             b.save(big, quality=76, optimize=True, progressive=True)
-            ImageOps.fit(im, (480, 360), Image.LANCZOS).save(small, quality=72, optimize=True)
+            size, centre = ((360, 480), (0.5, 0.3)) if album.get('portrait') else ((480, 360), (0.5, 0.5))
+            ImageOps.fit(im, size, Image.LANCZOS, centering=centre).save(small, quality=72, optimize=True)
         made.append((f'/media/albums/{album["slug"]}/{n:02d}.jpg', f'/media/albums/{album["slug"]}/{n:02d}-s.jpg'))
     share = out / 'share.jpg'
+    if not share.exists() and album.get('portrait'):   # tall photos: five side by side make the 1200×630 picture
+        sheet = Image.new('RGB', (1200, 630), '#fffdf9')
+        pick = album.get('share_photos') or list(range(min(5, len(made))))
+        for k, i in enumerate(pick[:5]):
+            im = ImageOps.exif_transpose(Image.open(ROOT / made[i][0].lstrip('/'))).convert('RGB')
+            sheet.paste(ImageOps.fit(im, (236, 630), Image.LANCZOS, centering=(0.5, 0.3)), (1200 - (k + 1) * 240 + 2, 0))
+        sheet.save(share, quality=82, optimize=True)
     if not share.exists():
         Image_ = Image
         cover = cover_path(album, made)
@@ -154,7 +164,10 @@ def build_albums(albums):
         made = make_photos(a)
         covers[a['slug']] = (cover_path(a, made), len(made))
         link = f'{SITE}/albums/{a["slug"]}'
-        grid = '\n'.join(f'        <a class="album-photo" href="{big}"><img src="{small}" alt="{esc(a["title"])} – صورة {n}" loading="lazy" width="480" height="360"></a>'
+        caps = [x.get('caption', '') if isinstance(x, dict) else '' for x in (a.get('photos') or []) + (a.get('stills') or [])]
+        w, h = (360, 480) if a.get('portrait') else (480, 360)
+        grid = '\n'.join(f'        <a class="album-photo{" tall" if a.get("portrait") else ""}" href="{big}"><img src="{small}" alt="{esc(caps[n - 1] or a["title"] + " – صورة " + str(n))}" loading="lazy" width="{w}" height="{h}">'
+                         + (f'<span class="album-caption">{esc(caps[n - 1])}</span>' if caps[n - 1] else '') + '</a>'
                          for n, (big, small) in enumerate(made, 1))
         page = (head(a['title'], a['summary'], link, f'/media/albums/{a["slug"]}/share.jpg', 'article') +
                 f'''  <main class="section">
@@ -176,8 +189,9 @@ def build_albums(albums):
     <button type="button" class="viewer-prev" aria-label="الصورة السابقة">›</button>
     <button type="button" class="viewer-next" aria-label="الصورة التالية">‹</button>
     <span class="viewer-count" dir="ltr"></span>
+    <span class="viewer-caption"></span>
   </dialog>
-  <script src="/album.js?v=2026-12-13"></script>
+  <script src="/album.js?v=2026-12-16"></script>
 ''' + FOOT)
         (ROOT / 'albums').mkdir(exist_ok=True)
         (ROOT / 'albums' / f'{a["slug"]}.html').write_text(page, encoding='utf-8')
@@ -203,37 +217,60 @@ def build_albums(albums):
 
 # ------------------------------------------------------------------ honour board
 def build_honour(data):
+    """By class (2026-12-16): each student's card with the ceremony photo (opens large) or a medal, and which list.
+    honour.json: terms → lists → students {name, class, photo: index in the album «album»}."""
+    order = ['الصف الأول', 'الصف الثاني', 'الصف الثالث', 'الصف الرابع', 'الصف الخامس', 'الصف السادس']
+    album = data.get('album')
     blocks = []
     for term in data['terms']:
-        lists = []
+        classes = {}
         for group in term['lists']:
-            classes = {}
             for s in group['students']:
-                classes.setdefault(s['class'], []).append(s['name'])
-            rows = '\n'.join(f'''            <div class="honour-class">
-              <h4>{esc(c)}</h4>
-              <ul>{"".join(f"<li>{esc(n)}</li>" for n in names)}</ul>
-            </div>''' for c, names in classes.items())
-            lists.append(f'''        <section class="honour-list">
-          <h3>{esc(group["title"])}</h3>
-          <div class="honour-grid">
-{rows}
+                classes.setdefault(s['class'], []).append((s, group['title']))
+        rows = []
+        for c in sorted(classes, key=lambda c: order.index(c) if c in order else 9):
+            cards = []
+            for s, title in classes[c]:
+                badge = f'<span class="honour-badge{" star" if "نجوم" in title else ""}">{esc(title)}</span>'
+                if album and s.get('photo') is not None:
+                    n = s['photo'] + 1
+                    pic = (f'<a class="album-photo honour-pic" href="/media/albums/{album}/{n:02d}.jpg">'
+                           f'<img src="/media/albums/{album}/{n:02d}-s.jpg" alt="{esc(s["name"])} – {esc(c)}" loading="lazy" width="360" height="480">'
+                           f'<span class="album-caption" hidden>{esc(s["name"])} – {esc(c)}</span></a>')
+                else:
+                    pic = '<span class="honour-pic honour-medal" aria-hidden="true">🏅</span>'
+                cards.append(f'            <div class="honour-card">{pic}<b>{esc(s["name"])}</b>{badge}</div>')
+            rows.append(f'''        <section class="honour-class">
+          <h3>{esc(c)}</h3>
+          <div class="honour-cards">
+{chr(10).join(cards)}
           </div>
         </section>''')
-        blocks.append(f'''      <div class="honour-term">
+        blocks.append(f'''      <div class="honour-term" data-album>
         <h2>{esc(term["title"])}</h2>
-{chr(10).join(lists)}
+{chr(10).join(rows)}
       </div>''')
-    page = (head('لوحة الشرف', f'طلاب {NAME} المتفوّقون: أوائل الصفوف ونجوم المواد.', f'{SITE}/honour/', '/assets/share.jpg') +
+    more = (f'      <p><a class="btn btn-gold" href="/albums/{album}">📸 صور حفل التكريم</a></p>\n' if album else '')
+    page = (head('لوحة الشرف', f'طلاب {NAME} المتفوّقون: أوائل الصفوف ونجوم المواد.', f'{SITE}/honour/',
+                 f'/media/albums/{album}/share.jpg' if album else '/assets/share.jpg') +
             f'''  <main class="section">
     <div class="wrap honour-page">
       <p class="eyebrow">نفخر بهم</p>
-      <h1>لوحة الشرف</h1>
+      <h1>🏆 لوحة الشرف</h1>
       <p class="lead">{esc(data.get("intro", ""))}</p>
-{chr(10).join(blocks)}
+{more}{chr(10).join(blocks)}
 {share_links("لوحة الشرف", f"{SITE}/honour/", 6, "شاركوا لوحة الشرف:")}
     </div>
   </main>
+  <dialog class="viewer album-viewer" id="viewer" aria-label="عرض الصورة">
+    <img alt="">
+    <button type="button" class="viewer-close" aria-label="إغلاق">×</button>
+    <button type="button" class="viewer-prev" aria-label="الصورة السابقة">›</button>
+    <button type="button" class="viewer-next" aria-label="الصورة التالية">‹</button>
+    <span class="viewer-count" dir="ltr"></span>
+    <span class="viewer-caption"></span>
+  </dialog>
+  <script src="/album.js?v=2026-12-16"></script>
 ''' + FOOT)
     (ROOT / 'honour').mkdir(exist_ok=True)
     (ROOT / 'honour' / 'index.html').write_text(page, encoding='utf-8')
