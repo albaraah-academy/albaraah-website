@@ -7,18 +7,14 @@
    "when": "العام الدراسي 2026–2027",
    "date": "2026-11-25",
    "section": "school",
-   "summary": "لحظاتٌ من أيامنا الدراسية في مدرسة البراءة: في الصفوف، وفي الساحة، وفي رياض الأطفال.",
+   "summary": "لحظاتٌ من أيامنا الدراسية في مدرسة البراءة: في الصفوف، وفي الساحة.",
    "photos": [
     "/assets/school-1.jpg",
     "/assets/school-2.jpg",
     "/assets/school-3.jpg",
     "/assets/school-4.jpg",
     "/assets/school-5.jpg",
-    "/assets/school-6.jpg",
-    "/assets/kg-1.jpg",
-    "/assets/kg-2.jpg",
-    "/assets/kg-3.jpg",
-    "/assets/kg-4.jpg"
+    "/assets/school-6.jpg"
    ],
    "cover": 0,
    "featured": true
