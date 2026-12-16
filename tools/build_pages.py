@@ -364,6 +364,33 @@ def build_gates(data):
     home.write_text(s[:a] + '<!-- gates:start -->\n        <div class="gates">\n' + gates + '\n        </div>\n        ' + s[b:], encoding='utf-8')
 
 
+def build_home_honour(data, count=5):
+    """The home page's honour strip (2026-12-16): a few ceremony photos and a button to /honour/,
+    between <!-- honour:start --> and <!-- honour:end -->."""
+    home = ROOT / 'index.html'
+    s = home.read_text(encoding='utf-8')
+    a, b = s.index('<!-- honour:start -->'), s.index('<!-- honour:end -->')
+    album = data.get('album')
+    people = [st for term in data['terms'] for g in term['lists'] for st in g['students'] if st.get('photo') is not None]
+    total = sum(len(g['students']) for term in data['terms'] for g in term['lists'])
+    step = max(1, len(people) // count)
+    pick = people[::step][:count]
+    thumbs = ''.join(f'<img src="/media/albums/{album}/{st["photo"] + 1:02d}-s.jpg" alt="{esc(st["name"])} – {esc(st["class"])}" loading="lazy" width="360" height="480">'
+                     for st in pick) if album else ''
+    block = f'''<!-- honour:start -->
+        <a class="honour-strip" href="/honour/">
+          <span class="honour-strip-text">
+            <span class="eyebrow">نفخر بهم</span>
+            <strong>🏆 لوحة الشرف</strong>
+            <span>{total} طالباً وطالبة من أوائل الصفوف ونجوم اللغة العربية والرياضيات في مذاكرات {esc(data["terms"][0]["title"].split(" – ")[0])}، بأسمائهم وصورهم من حفل التكريم.</span>
+            <span class="btn btn-gold">شاهدوا لوحة الشرف ←</span>
+          </span>
+          <span class="honour-strip-photos">{thumbs}</span>
+        </a>
+        '''
+    home.write_text(s[:a] + block + s[b:], encoding='utf-8')
+
+
 def main():
     albums = load('albums.json')['albums']
     covers = build_albums(albums)
@@ -372,6 +399,7 @@ def main():
     # Their data sits in D:\\OthmanCentral\\website-held; copy honour.json / sections.json here to publish them.
     if (ROOT / 'honour.json').exists():
         build_honour(load('honour.json'))
+        build_home_honour(load('honour.json'))
     bn.main()                                   # news pages, home news block, sitemap (with page_urls above)
     if (ROOT / 'sections.json').exists():
         news = load('news.json')['items']
