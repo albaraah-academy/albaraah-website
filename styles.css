@@ -353,3 +353,11 @@ a.album-photo { text-decoration: none; }
 .honour-strip-photos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .honour-strip-photos img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; display: block; }
 @media (max-width: 860px) { .honour-strip { grid-template-columns: 1fr; } .honour-strip-photos { grid-template-columns: repeat(5, 1fr); gap: 5px; } }
+
+/* مشاهدات الموقع وتفاعله (2026-12-17): 👍 ❤️ 🌹 under a news item or an album. */
+.react { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 22px 0 14px; }
+.react > span { font-weight: 700; color: #5a2f15; }
+.react-btn { font: inherit; font-size: 1.1rem; padding: 6px 14px; border-radius: 999px; border: 1px solid #d6b987; background: #fff; cursor: pointer; }
+.react-btn b { font-size: .95rem; color: #5a2f15; margin-inline-start: 4px; }
+.react-btn[aria-pressed="true"] { background: #f4ead8; border-color: #a9612c; box-shadow: 0 0 0 2px #a9612c inset; }
+.react.busy .react-btn { opacity: .6; }
