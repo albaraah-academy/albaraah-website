@@ -35,11 +35,21 @@ def ended(item, now=None):
 
 def home_order(items):
     """Urgent (with «until») first, then pinned, then the rest; a stable sort keeps news.json's order within each."""
-    return sorted(items, key=lambda i: 0 if i.get('until') else 1 if i.get('pinned') else 2)
+    return sorted(items, key=lambda i: 0 if i.get('until') else 1 if pinned(i) else 2)
+
+
+def pinned(item, now=None):
+    """Pinned, until its «pin_until» if it has one (2026-12-18): from then it is ordinary news; it did not end."""
+    try:
+        over = datetime.fromisoformat(item['pin_until']) <= (now or datetime.now(timezone.utc))
+    except (KeyError, TypeError, ValueError):
+        over = False
+    return bool(item.get('pinned')) and not over
 
 
 def until_attr(item):
-    return f' data-until="{esc(item["until"])}"' if item.get('until') else ''
+    pin = (f' data-pin-until="{esc(item["pin_until"])}"' if item.get('pin_until') else ' data-pinned') if pinned(item) else ''
+    return (f' data-until="{esc(item["until"])}"' if item.get('until') else '') + pin
 
 
 def when(item):
