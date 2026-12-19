@@ -344,22 +344,14 @@ def build_sections(data, albums, covers, news):
 
 
 def build_gates(data):
-    """The home page's three entrances: cards between <!-- gates:start --> and <!-- gates:end -->, and (since 2026-12-19)
-    buttons in the top banner between <!-- hero-gates:start --> and <!-- hero-gates:end -->."""
+    """The home page's three entrances: buttons in the top banner (the only place since 2026-12-19), between <!-- hero-gates:start --> and <!-- hero-gates:end -->."""
     home = ROOT / 'index.html'
     s = home.read_text(encoding='utf-8')
     tops = '\n'.join(f'          <a class="hero-gate" href="/{g["slug"]}"><span aria-hidden="true">{g.get("icon", "")}</span><strong>{esc(g["title"])}</strong></a>'
                      for g in data['sections'])
     a, b = s.index('<!-- hero-gates:start -->'), s.index('<!-- hero-gates:end -->')
-    s = s[:a] + '<!-- hero-gates:start -->\n        <nav class="hero-gates" aria-label="أقسام الأكاديمية">\n' + tops + '\n        </nav>\n        ' + s[b:]
-    a, b = s.index('<!-- gates:start -->'), s.index('<!-- gates:end -->')
-    gates = '\n'.join(f'''          <a class="gate" href="/{g["slug"]}">
-            <strong>{esc(g["title"])}</strong>
-            <span class="gate-tag">{esc(g["home_tag"])}</span>
-            <span>{esc(g["home_text"])}</span>
-            <span>ادخل ←</span>
-          </a>''' for g in data['sections'])
-    home.write_text(s[:a] + '<!-- gates:start -->\n        <div class="gates">\n' + gates + '\n        </div>\n        ' + s[b:], encoding='utf-8')
+    s = s[:a] + '<!-- hero-gates:start -->\n        <nav class="hero-gates" id="gates" aria-label="أقسام الأكاديمية">\n' + tops + '\n        </nav>\n        ' + s[b:]
+    home.write_text(s, encoding='utf-8')
 
 
 def build_home_honour(data, count=5):
