@@ -136,19 +136,6 @@ def featured_block(a, count, pad):
             f'{p}  </span>\n{p}</a>')
 
 
-def build_home_albums(albums, covers, count=3):
-    """The home page's albums block (since 2026-12-13), between <!-- albums:start --> and <!-- albums:end -->: the newest three."""
-    home = ROOT / 'index.html'
-    s = home.read_text(encoding='utf-8')
-    a, b = s.index('<!-- albums:start -->'), s.index('<!-- albums:end -->')
-    main = [x for x in albums if x.get('featured')]
-    rest = [x for x in albums if not x.get('featured')]
-    top = ''.join(featured_block(x, covers[x['slug']][1], 8) + '\n' for x in main)
-    cards = '\n'.join(album_card(x, covers[x['slug']][0], 10, covers[x['slug']][1]) for x in rest[:count])
-    home.write_text(s[:a] + '<!-- albums:start -->\n' + top + '        <h3 class="albums-sub">ألبومات المناسبات</h3>\n        <div class="album-list">\n' + cards +
-                    '\n        </div>\n        <p class="center"><a class="btn btn-gold" href="/albums/">كل الألبومات</a></p>\n        ' + s[b:], encoding='utf-8')
-
-
 def video_block(v, pad):
     p = ' ' * pad
     poster = f' poster="{v["poster"]}"' if v.get('poster') else ''
@@ -295,10 +282,16 @@ def build_sections(data, albums, covers, news):
                          '        <div class="news-list">\n' + '\n'.join(bn.card(i, 10) for i in items[:3]) + '\n        </div>\n      </div>\n    </section>\n')
         albums_html = ''
         if mine:
-            albums_html = ('    <section class="section">\n      <div class="wrap">\n        <p class="eyebrow">من يومياتنا</p>\n        <h2>الألبومات</h2>\n'
+            albums_html = ('    <section class="section">\n      <div class="wrap">\n        <p class="eyebrow">من يومياتنا</p>\n        <h2>📸 صور المدرسة</h2>\n' +
                            ''.join(featured_block(a, covers[a['slug']][1], 8) + '\n' for a in mine if a.get('featured')) +
                            '        <div class="album-list">\n' + '\n'.join(album_card(a, covers[a['slug']][0], 10, covers[a['slug']][1]) for a in mine if not a.get('featured')) +
                            '\n        </div>\n        <p class="center"><a class="btn btn-outline" href="/albums/">كل الألبومات</a></p>\n      </div>\n    </section>\n')
+        video_html = ''                                # «video» of the section: {"src", "poster", "title", "lead"}
+        if s.get('video'):
+            v = s['video']
+            video_html = ('    <section class="section section-tint entrance-video" id="video">\n      <div class="wrap">\n        <p class="eyebrow">شاهدوا</p>\n'
+                          f'        <h2>🎬 {esc(v["title"])}</h2>\n' + (f'        <p class="lead">{esc(v["lead"])}</p>\n' if v.get('lead') else '') +
+                          video_block({'src': v['src'], 'poster': v.get('poster')}, 8) + '\n      </div>\n    </section>\n')
         paras = '\n'.join(f'            <p>{p}</p>' for p in s['intro'])
         photo = (f'          <img class="entrance-photo" src="{s["photo"]}" alt="{esc(s.get("photo_alt", ""))}" width="800" height="600">'
                  if s.get('photo') else '')
@@ -330,7 +323,7 @@ def build_sections(data, albums, covers, news):
         </div>
       </div>
     </section>
-{highlight}
+{video_html}{albums_html}{highlight}
     <section class="section section-tint">
       <div class="wrap">
         <div class="cards">
@@ -338,7 +331,7 @@ def build_sections(data, albums, covers, news):
         </div>
       </div>
     </section>
-{news_html}{albums_html}    <section class="section">
+{news_html}    <section class="section">
       <div class="wrap center">
         <h2>{esc(s["register_title"])}</h2>
         <p class="lead">{esc(s["register_text"])}</p>
@@ -351,9 +344,14 @@ def build_sections(data, albums, covers, news):
 
 
 def build_gates(data):
-    """The home page's three entrances, between <!-- gates:start --> and <!-- gates:end -->."""
+    """The home page's three entrances: cards between <!-- gates:start --> and <!-- gates:end -->, and (since 2026-12-19)
+    buttons in the top banner between <!-- hero-gates:start --> and <!-- hero-gates:end -->."""
     home = ROOT / 'index.html'
     s = home.read_text(encoding='utf-8')
+    tops = '\n'.join(f'          <a class="hero-gate" href="/{g["slug"]}"><span aria-hidden="true">{g.get("icon", "")}</span><strong>{esc(g["title"])}</strong></a>'
+                     for g in data['sections'])
+    a, b = s.index('<!-- hero-gates:start -->'), s.index('<!-- hero-gates:end -->')
+    s = s[:a] + '<!-- hero-gates:start -->\n        <nav class="hero-gates" aria-label="أقسام الأكاديمية">\n' + tops + '\n        </nav>\n        ' + s[b:]
     a, b = s.index('<!-- gates:start -->'), s.index('<!-- gates:end -->')
     gates = '\n'.join(f'''          <a class="gate" href="/{g["slug"]}">
             <strong>{esc(g["title"])}</strong>
@@ -394,7 +392,6 @@ def build_home_honour(data, count=5):
 def main():
     albums = load('albums.json')['albums']
     covers = build_albums(albums)
-    build_home_albums(albums, covers)
     # Held until the user asks (2026-12-13): the honour board waits for the ceremony photos, the three entrances for later.
     # Their data sits in D:\\OthmanCentral\\website-held; copy honour.json / sections.json here to publish them.
     if (ROOT / 'honour.json').exists():
