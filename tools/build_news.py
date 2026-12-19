@@ -9,6 +9,8 @@ it shows again; news.js checks this in the visitor's browser, so nothing has to 
 its place in «كل الأخبار», marked «انتهى». An item without «until» stays; the portal follows the same rule.
 pinned (optional, true; since 2026-12-07): a standing announcement (registration). Home page order: the urgent items still running
 (those with «until»), then the pinned ones, then the rest, each in news.json's order; the portal shows the first of that order.
+fixed (optional, true; since 2026-12-19, registration): the main announcement. It has its own card above the news on the home page,
+whatever is published after it, and is not one of the three news items there; leave «pinned» out, so the portal's card shows the news.
 video (optional, since 2026-12-11): {"src": "/media/….mp4", "poster": "/assets/….jpg", "title": "…"}; shown on the item's page
 after its text, with controls, never autoplay (the file stays under Cloudflare Pages' 25 MiB limit).
 Run:  python tools/build_news.py   (then preview, commit and push)."""
@@ -99,7 +101,7 @@ def head(title, description, canonical, image, kind='website', w=1200, h=630):
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=2026-12-19-gates">
+  <link rel="stylesheet" href="/styles.css?v=2026-12-19-fixed">
 </head>
 <body>
   <header class="site-header">
@@ -148,6 +150,25 @@ def card(item, pad, heading='h3', hidden=False):
             f'{p}  </div>\n{p}</article>')
 
 
+def fixed_card(item):
+    """The main announcement's card, above the home page's news («fixed»: true)."""
+    wa = 'https://wa.me/963962899395?text=' + quote('السلام عليكم، أريد الاستفسار عن التسجيل')
+    tour = '\n            <a class="btn btn-outline" href="/school#video">🎬 جولة في المدرسة</a>' if item.get('video') else ''
+    return f'''        <div class="fixed-card">
+          <a class="fixed-pic" href="/news/{item["slug"]}"><img src="{item["image"]}" alt="{esc(item.get("image_alt", ""))}" width="800" height="1000"></a>
+          <div class="fixed-body">
+            <p class="fixed-tag">📌 التسجيل مفتوح</p>
+            <h2><a href="/news/{item["slug"]}">{esc(item["title"])}</a></h2>
+            <p>{esc(item["summary"])}</p>
+            <p class="fixed-actions">
+            <a class="btn btn-gold" href="{wa}" target="_blank" rel="noopener">سجّل الآن عبر واتساب</a>{tour}
+            </p>
+            <p><a class="news-more" href="/news/{item["slug"]}">تفاصيل التسجيل ←</a></p>
+          </div>
+        </div>
+'''
+
+
 def main():
     data = json.loads((ROOT / 'news.json').read_text(encoding='utf-8'))
     items = data['items']
@@ -185,10 +206,12 @@ def main():
     (ROOT / 'news' / 'index.html').write_text(archive, encoding='utf-8')
     home = ROOT / 'index.html'
     s = home.read_text(encoding='utf-8')
+    a, b = s.index('<!-- fixed:start -->'), s.index('<!-- fixed:end -->')
+    s = s[:a] + '<!-- fixed:start -->\n' + ''.join(fixed_card(i) for i in items if i.get('fixed') and not ended(i)) + '        ' + s[b:]
     a, b = s.index('<!-- news:start -->'), s.index('<!-- news:end -->')
     more = '\n          <p class="center"><a class="btn btn-outline" href="/news/">كل الأخبار</a></p>'
     # The home page: every item still running, the first three shown; news.js drops those that end later and shows the next.
-    live = home_order([i for i in items if not ended(i)])
+    live = home_order([i for i in items if not ended(i) and not i.get('fixed')])
     block = (f'<!-- news:start -->\n        <div class="news-list" data-live="{HOME_COUNT}">\n' +
              '\n'.join(card(i, 10, hidden=n >= HOME_COUNT) for n, i in enumerate(live)) + '\n        </div>' + more + '\n        ')
     home.write_text(s[:a] + block + s[b:], encoding='utf-8')
