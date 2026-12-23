@@ -10,7 +10,8 @@ its place in «كل الأخبار», marked «انتهى». An item without «u
 pinned (optional, true; since 2026-12-07): a standing announcement (registration). Home page order: the urgent items still running
 (those with «until»), then the pinned ones, then the rest, each in news.json's order; the portal shows the first of that order.
 fixed (optional, true; since 2026-12-19, registration): the main announcement. It has its own card above the news on the home page,
-whatever is published after it, and is not one of the three news items there; leave «pinned» out, so the portal's card shows the news.
+whatever is published after it, and is not one of the three news items there; pinned too since 2026-12-23 (the user), so the portal's card shows it;
+news to show there before it gets pinned with a pin_until and stands above it in news.json.
 video (optional, since 2026-12-11): {"src": "/media/….mp4", "poster": "/assets/….jpg", "title": "…"}; shown on the item's page
 after its text, with controls, never autoplay (the file stays under Cloudflare Pages' 25 MiB limit).
 Run:  python tools/build_news.py   (then preview, commit and push)."""
