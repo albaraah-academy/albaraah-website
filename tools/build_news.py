@@ -14,8 +14,11 @@ whatever is published after it, and is not one of the three news items there; pi
 news to show there before it gets pinned with a pin_until and stands above it in news.json.
 video (optional, since 2026-12-11): {"src": "/media/….mp4", "poster": "/assets/….jpg", "title": "…"}; shown on the item's page
 after its text, with controls, never autoplay (the file stays under Cloudflare Pages' 25 MiB limit).
+image_small (written here, since 2026-12-26): the portal's card shows a copy 400 px wide, assets/small/<slug>.jpg, made from the item's
+picture, so a weak connection loads some 25 KB instead of 150; the site itself keeps the full picture.
 Run:  python tools/build_news.py   (then preview, commit and push)."""
 import html
+import io
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,6 +29,7 @@ SITE = 'https://albaraah.org'
 NAME = 'أكاديمية البراءة التعليمية'
 esc = html.escape
 HOME_COUNT = 3
+SMALL_WIDTH = 400
 
 
 def ended(item, now=None):
@@ -62,6 +66,21 @@ def when(item):
 def rel(path):
     """/assets/… whether news.json holds it relative or absolute."""
     return path[len(SITE):] if path.startswith(SITE) else path
+
+
+def small_copy(item):
+    """assets/small/<slug>.jpg for the portal's card; written again only when the picture changed."""
+    from PIL import Image, ImageOps
+    with Image.open(ROOT / item['image'].lstrip('/')) as im:
+        im = ImageOps.exif_transpose(im).convert('RGB')
+    im.thumbnail((SMALL_WIDTH, SMALL_WIDTH * 2), Image.LANCZOS)
+    out = io.BytesIO()
+    im.save(out, 'JPEG', quality=80, optimize=True, progressive=True)
+    path = ROOT / 'assets' / 'small' / f"{item['slug']}.jpg"
+    path.parent.mkdir(exist_ok=True)
+    if not path.exists() or path.read_bytes() != out.getvalue():
+        path.write_bytes(out.getvalue())
+    return f"{SITE}/assets/small/{item['slug']}.jpg"
 
 
 def url(item):
@@ -219,6 +238,7 @@ def main():
     # news.json keeps an absolute link and picture for the portal's card.
     for item in items:
         item['link'] = url(item)
+        item['image_small'] = small_copy(item)
         item['image'] = SITE + item['image']          # the portal shows pictures of the site only, by full address
     (ROOT / 'news.json').write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     # The sitemap lists the home page, the archive and every news page, so Google finds a new item by itself.
